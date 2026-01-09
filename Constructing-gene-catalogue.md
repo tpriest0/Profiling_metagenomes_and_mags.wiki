@@ -5,7 +5,7 @@ The workflow expects a list of assembled contigs file as an input.
 
 ## Step 1: Predict genes on contigs
 
-Genes are predicted on contigs using a python wrapper script that uses the [Pyrodigal-GV](https://github.com/althonos/pyrodigal-gv) tool. 
+Genes are predicted on contigs through a python wrapper script that uses the [Pyrodigal-GV](https://github.com/althonos/pyrodigal-gv) tool. 
 
 Script:
 
