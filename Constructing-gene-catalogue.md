@@ -63,9 +63,9 @@ fetchMGs extraction \
 
 ## Step 5: Functional annotation of the gene catalogue
 
-At this stage, any number of tools and databases can be used to annotate the functions of the gene catalogue representatives. Doing so will enable the profiling of protein functions across communities in relation to the number of genomes sequenced (see XXXX).
+At this stage, any number of tools and databases can be used to annotate the functions of the gene catalogue representatives. The functions can then be later profile communities in relation to the number of genomes sequenced (see XXXX).
 
-A typical approach here is to annotate genes against the KEGG and PFAM databases, which can be done using the following code (assuming the correct databases and tools are installed and available).
+The annotations that are typically performed with this workflow and for which scripts and code are providing include the KEGG and PFAM database. 
 
 ### KEGG annotation ###
 
