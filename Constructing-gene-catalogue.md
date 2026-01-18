@@ -1,13 +1,25 @@
 This page describes the workflow to build a non-redundant gene catalogue from metagenome-assembled contigs.
 
-The workflow described on this page is encapsulated under a single snakemake workflow, available here - [gene_catalog_pipeline](url).
-The workflow expects a list of assembled contigs file as an input.
+The workflow described on this page is encapsulated under a single snakemake workflow, available here - [gene_catalog_pipeline](https://github.com/tpriest0/Profiling_metagenomes_and_mags/tree/main/scripts/gene_catalogue_pipeline).
 
-## Step 1: Predict genes on contigs
+Specifically, the workflow encompasses the following steps (explained in more detail further below):
+1. Predict genes on metagenomic contigs
+2. Combine gene sequences from all metagenomic samples into a single file
+3. Cluster genes at 95% nucleotide identity
+4. Identify and extract single-copy marker genes
+5. Annotate the functions of gene catalogue representatives (note that this step isn't incorporated into the automated snakemake workflow)
 
-Genes are predicted on contigs through a python wrapper script that uses the [Pyrodigal-GV](https://github.com/althonos/pyrodigal-gv) tool. 
+## SETUP
 
-Script:
+In order to use the snakemake workflow for your analysis, you will need to modify the paths to your files in the [config file](https://github.com/tpriest0/Profiling_metagenomes_and_mags/blob/main/scripts/gene_catalogue_pipeline/config.yaml).
+
+In addition, you may need to adjust the [profile config](https://github.com/tpriest0/Profiling_metagenomes_and_mags/blob/main/scripts/gene_catalogue_pipeline/profile/config.yaml) file, which controls job submissions. Currently, the profile config file is set up to use slurm to submit jobs. If you also use slurm on your system, then you likely will not need to change anything in this file. The resources provided to each job are specified in the rules of the snakemake workflow, but they are generally kept very modest to prevent any problems.
+
+## Step 1: Predict genes
+
+Genes are predicted on contigs through a python wrapper script that uses the [Pyrodigal-GV](https://github.com/althonos/pyrodigal-gv) tool. Pyrodigal GV is a more computationally efficient version of the original Prodigal tool and also includes additional codon tables specific to giant viruses.
+
+Script: [predict_genes_chunked.py](https://github.com/tpriest0/Profiling_metagenomes_and_mags/blob/main/scripts/gene_catalogue_pipeline/predict_genes_chunked.py)
 
 Code used to call script:
 ```
@@ -49,7 +61,7 @@ mmseqs easy-linclust \
 
 ## Step 4: Identify single-copy marker genes to estimate the number of genomes sequenced
 
-Following the construction of the non-redundant gene catalogue, the [FetchMGs](https://github.com/motu-tool/FetchMGs) tool is used to identify 40 single-copy marker genes that can be used to estimate the number of genomes sequenced. This not only enables comparisons of the number of genomes in each metagenome, but also will serve as a normalisation factor for estimating coverages of genes and functions.
+Following the construction of the non-redundant gene catalogue, the [FetchMGs](https://github.com/motu-tool/FetchMGs) tool is used to identify 40 single-copy marker genes that can be used to estimate the number of genomes sequenced. This not only enables comparisons of the number of genomes sequenced across different metagenome samples, but also will serve as a normalisation factor for estimating coverages of genes, functions and metagenome-assembled genomes.
 
 Code:
 ```
