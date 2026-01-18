@@ -1,0 +1,1 @@
+This repository provides a detailed overview of the workflow used to profile a metagenomic gene catalogue across metagenome and metatranscriptome samples. The full workflow is encapsulated under a snakemake workflow that is provided here [gene_coverage_pipeline](). 
