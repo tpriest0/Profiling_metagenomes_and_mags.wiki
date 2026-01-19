@@ -16,6 +16,9 @@ Make sure to have snakemake installed (can be installed through a conda environm
 
 Modify the config.yaml file within the 'scripts/gene_catalogue_pipeline/' directory to contain the relevant input and output paths for your analysis.
 
+Note:
+* 'WORKFLOW_DIR' - should be set to the 'gene_catalogue_pipeline' directory
+
 ### Step 3:
 
 Perform a dry run of the [gene_catalogue_pipeline.smk](https://github.com/tpriest0/Profiling_metagenomes_and_mags/blob/main/scripts/gene_catalogue_pipeline/gene_catalogue_pipeline.smk) workflow to ensure that everything is set up correctly, using the following code:
@@ -38,15 +41,43 @@ Modify the config.yaml file within the 'scripts/gene_coverage_pipeline/' directo
 
 Note:
 * 'WORKING_DIR' should be the same as that specified for the first pipeline.
-* 'GENE_CATALOG_DIR' - should be set to the directory where the gene catalogue was created from the first pipeline (equivalent to WORKING_DIR/gene_catalog)
+* 'WORKFLOW_DIR' - should be set to the 'gene_coverage_pipeline' directory
 
+### Step 5:
 
-Or alternatively, extract the files contained under the 
-In order to use the snakemake workflow for your analysis, you will need to first clone this github repository. The snakemake workflow and all of the associated scripts and conda environments are contained within the 'gene_catalogue_pipeline' directory. 
+Perform a dry run of the [gene_coverage_pipeline.smk](https://github.com/tpriest0/Profiling_metagenomes_and_mags/blob/main/scripts/gene_catalogue_pipeline/gene_coverage_pipeline.smk) workflow to ensure that everything is set up correctly, using the following code:
 
-Before using the snakemake workflow, you will need to modify the paths to your files in the [config file](https://github.com/tpriest0/Profiling_metagenomes_and_mags/blob/main/scripts/gene_catalogue_pipeline/config.yaml).
+```
+snakemake -n \
+     -s scripts/gene_coverage_pipeline/gene_coverage_pipeline.smk \
+     --configfile scripts/gene_coverage_pipeline/config.yaml \
+     --profile scripts/gene_coverage_pipeline/profile/ \
+     --use-conda 
+```
 
-In addition, you may need to adjust the [profile config](https://github.com/tpriest0/Profiling_metagenomes_and_mags/blob/main/scripts/gene_catalogue_pipeline/profile/config.yaml) file, which controls job submissions. Currently, the profile config file is set up to use slurm to submit jobs. If you also use slurm on your system, then you likely will not need to change anything in this file. The resources provided to each job are specified in the rules of the snakemake workflow, but they are generally kept very modest to prevent any problems.
+Everything was green?
+
+Then simply remove the '-n' flag and execute the full workflow.
+
+### Step 6:
+
+The last stage of the analysis is to calculate normalised coverages for gene catalogue representatives across all metagenome samples. This can be achieved using the [calc_norm_cov_and_exp-gene_catalog.py](https://github.com/tpriest0/Profiling_metagenomes_and_mags/blob/main/scripts/calc_norm_cov_and_exp-gene_catalog.py) script, which will be located under the 'scripts/' directory.
+
+Execute the script using the following code:
+
+```
+python calc_norm_cov_and_exp-gene_catalog.py \
+     -g "OUTPUT_DIR"/coverage
+     -o {output_directory}
+     -p {output_prefix}
+     -s "OUTPUT_DIR"/gene_catalog/scgs/COG_marker_to_gene_name_mapping.tsv
+```
+
+Replace "OUTPUT_DIR" in the arguments above with the output directory that you provided to the config.yaml file.
+
+This script will produce two output tables:
+{output_prefix}.MG_cov_normalised.tsv
+{output_prefix}.MG_number_of_genomes_sequenced.tsv
 
 
 ## Pipeline 2: Metagenomes and metatranscriptomes but no MAGs
