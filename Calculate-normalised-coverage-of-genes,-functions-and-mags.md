@@ -11,10 +11,21 @@ The term 'normalised' can mean lots of different things and it can be approached
 
 ## Calculate normalised coverage of gene catalogue representatives
 
-To calculate the 'Coverage_per_cell/genome' of each gene catalogue representative, we perform the following operations:
+The first script provided here will calculate the 'Coverage_per_cell/genome' of each gene catalogue representative as well as the number of genomes sequenced in each sample.
+
+This information is estimated as follows:
 
 1. Estimate the number of genomes/cells sequenced based on the Median_coverage_per_kbp of 40 single-copy marker genes
 2. Estimate the Coverage_per_cell/genome of each gene catalogue representative by normalising its Median_coverage_per_kbp by the estimated number of genomes sequenced
+
+If you have run the [gene_coverage_pipeline](https://github.com/tpriest0/Profiling_metagenomes_and_mags/tree/main/scripts/gene_coverage_pipeline) snakemake workflow on a set of both metagenomes and metatranscriptomes, then the script will calculate the above information for all metagenome and metatranscriptome samples as well as calculated an expression profile.
+
+Expression of each gene catalogue representative is estimated as:
+1. log2(Coverage_per_cell_MetaG/Coverage_per_cell_MetaT): i.e, expression is determined by taking the log2 after normalising the transcription by the gene copy number.
+
+**Using the script**
+
+The script requires that you have already run the [gene_coverage_pipeline](https://github.com/tpriest0/Profiling_metagenomes_and_mags/tree/main/scripts/gene_coverage_pipeline) snakemake workflow.
 
 Script: [calc_norm_cov_and_exp-gene_catalog.py](https://github.com/tpriest0/Profiling_metagenomes_and_mags/blob/main/scripts/calc_norm_cov_and_exp-gene_catalog.py)
 
@@ -25,11 +36,25 @@ numpy
 pandas
 ```
 
-Code:
-```
-python calc_norm_cov_and_exp-gene_catalog.py \
-     -g "Directory containing coverages of 
-```
+Inputs to the script:
+
+1. `-g | --metag_dir [optional]`: directory containing one table per metagenome sample with information on the coverage of each gene catalogue representative. This directory is stored under 'OUTPUT_DIR/coverage/' where 'OUTPUT_DIR' refers to the output directory that you specified in the config.yaml file for the 'gene_coverage_pipeline' workflow. 
+2. `-t | --metat_dir`: directory containing one table per metatranscriptome sample with information on the coverage of each gene catalogue representative.
+3. `-n | --name_mapping [optional]`: two-column tab-delimited table that maps metagenomic sample names to metatranscriptome sample names (columns labelled as MetaG_sample, MetaT_sample)
+4. `-o | --output_dir`: directory to store output coverage files
+5. `-p | --output_prefix`: prefix used for output coverage files
+6. `-s | --scgs_list`: table that maps gene catalogue representative name to single-copy marker gene. This file is produced by the 'gene_catalogue_pipeline' and is located at 'OUTPUT_DIR/gene_catalog/COG_marker_to_gene_name_mapping.tsv' where OUTPUT_DIR refers to the output directory specified in the workflow config.yaml.
+7. `--threads`: number of threads to use for parallel processing
+
+Important information:
+
+The minimal input to the script, is the 'metag_dir', the 'scgs_list' and the output-associated arguments. The 'metat_dir' and associated 'name_mapping' are optional flags.
+
+Script output:
+* OUTPUT_PREFIX.genes.reps.MG_cov_normalised.tsv
+* OUTPUT_PREFIX.MG_number_of_cells_sequenced.tsv
+* OUTPUT_PREFIX.genes.reps.MT_cov_normalised.tsv [only if --metat_dir and --name_mapping arguments were provided]
+* OUTPUT_PREFIX.genes.reps.expression_profile.tsv [only if --metat_dir and --name_mapping arguments were provided]
 
 ## Calculate normalised coverage of MAGs
 
