@@ -110,6 +110,7 @@ And for those genes that exhibit a horizontal coverage of >=50% (see 'IMPORTANT'
 7. Median coverage per kbp: same as above, but normalised per kbp (based on reference gene length)
 
 IMPORTANT:
+
 Note that the script uses a horizontal coverage threshold to determine whether a gene is present or not. The coverage metrics, e.g. mean and median coverage, are only calculated for genes that are present. By default, the script uses a horizontal coverage threshold of 95%, but this can be set by the user with the flag '--hcov_threshold INT', where INT represents a value between 0-1.
 
 In addition, the user can also modify the percentile of coverages considered for the mean coverage calculates through the flag '--winsor-p INT', where INT represents a value between 0-100.
