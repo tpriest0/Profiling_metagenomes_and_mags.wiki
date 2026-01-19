@@ -39,6 +39,7 @@ samtools view \
 Before using the aligned read information for downstream processing, we first apply several criteria to ensure that we only retain information from high-quality read alignments.
 
 Specifically, we only retain read-reference mappings that meet the following criteria:
+
 1. Sequence identity >= 95%
 2. Horizontal coverage of the read >= 80%
 
@@ -87,20 +88,30 @@ samtools index -@ {threads} {output_bam}
 The bam file containing filtered read alignments is subsequently processed using a custom python script available [here](https://github.com/tpriest0/Profiling_metagenomes_and_mags/blob/main/scripts/gene_coverage_pipeline/calc_gene_coverage_from_bam.py).
 
 The python script performs the following operations:
-1. Use 'samtools depth' to generate a bedgraph file, which contains information on the coverage (number of reads aligned) across each base pair of each reference sequence.
+
+Use 'samtools depth' to generate a bedgraph file, which contains information on the coverage (number of reads aligned) across each base pair of each reference sequence.
 
 It then calculates the following information for each gene catalogue representative:
-2. Horizontal coverage: proportion of bases in the reference gene covered by reads
-3. Total bases aligned: total number of bases (from reads) aligned to each reference gene
-4. Total bases aligned per kbp: same as above, but normalised per kbp (based on reference gene length)
+
+1. Horizontal coverage: proportion of bases in the reference gene covered by reads
+
+2. Total bases aligned: total number of bases (from reads) aligned to each reference gene
+
+3. Total bases aligned per kbp: same as above, but normalised per kbp (based on reference gene length)
 
 And for those genes that exhibit a horizontal coverage of >=50% (see 'IMPORTANT' section below), it then also calculates:
-5. Mean coverage at 95th percentile: mean coverage across the reference gene after within the 95th percentile of per-based coverage values (i.e. removes top 5% of coverages)
-6. Mean coverage at 95% percentile per kbp: same as above, but normalised per kbp (based on reference gene length)
-7. Median coverage: median coverage not considering zero coverage positions
-8. Median coverage per kbp: same as above, but normalised per kbp (based on reference gene length)
+
+4. Mean coverage at 95th percentile: mean coverage across the reference gene after within the 95th percentile of per-based coverage values (i.e. removes top 5% of coverages)
+
+5. Mean coverage at 95% percentile per kbp: same as above, but normalised per kbp (based on reference gene length)
+
+6. Median coverage: median coverage not considering zero coverage positions
+
+7. Median coverage per kbp: same as above, but normalised per kbp (based on reference gene length)
 
 IMPORTANT:
 Note that the script uses a horizontal coverage threshold to determine whether a gene is present or not. The coverage metrics, e.g. mean and median coverage, are only calculated for genes that are present. By default, the script uses a horizontal coverage threshold of 95%, but this can be set by the user with the flag '--hcov_threshold INT', where INT represents a value between 0-1.
+
 In addition, the user can also modify the percentile of coverages considered for the mean coverage calculates through the flag '--winsor-p INT', where INT represents a value between 0-100.
+
 These flags can be added in the call to the script in the 'bam_to_coverage' rule of the snakemake workflow.
