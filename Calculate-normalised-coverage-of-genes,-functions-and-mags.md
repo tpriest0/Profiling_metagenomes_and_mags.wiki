@@ -99,13 +99,12 @@ Inputs to the script:
 
 Important information:
 
-The minimal input to the script, is the 'metag_dir', the 'scgs_list' and the output-associated arguments. The 'metat_dir' and associated 'name_mapping' are optional flags.
+The minimal input to the script, is the 'metag_cov', 'scgs_list', 'gene_to_mag_mapping' and the output-associated arguments. The 'metat_cov ' and associated 'name_mapping' are optional flags.
 
 Script output:
-* OUTPUT_PREFIX.genes.reps.MG_cov_normalised.tsv
-* OUTPUT_PREFIX.MG_number_of_cells_sequenced.tsv
-* OUTPUT_PREFIX.genes.reps.MT_cov_normalised.tsv [only if --metat_dir and --name_mapping arguments were provided]
-* OUTPUT_PREFIX.genes.reps.expression_profile.tsv [only if --metat_dir and --name_mapping arguments were provided]
+* OUTPUT_PREFIX.mags.MG_cov_normalised.tsv
+* OUTPUT_PREFIX.mags.MT_cov_normalised.tsv [only if --metat_cov and --name_mapping arguments were provided]
+* OUTPUT_PREFIX.mags.expression_profile.tsv [only if --metat_cov and --name_mapping arguments were provided]
 
 
 ## Calculate normalised coverage of protein functions
