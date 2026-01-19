@@ -70,7 +70,7 @@ This information is estimated as follows:
 If you have run the [gene_coverage_pipeline](https://github.com/tpriest0/Profiling_metagenomes_and_mags/tree/main/scripts/gene_coverage_pipeline) snakemake workflow on both metagenomes and metatranscriptomes, then the script can calculate the above information for all metagenome and metatranscriptome samples as well as calculate an expression profile.
 
 Expression of each MAG is estimated as:
-1. log2(Median coverage per kbp of MAG-encoded single-copy marker genes/Median coverage per kbp of community single-copy marker genes): i.e, expression is determined by taking the log2 after normalising the transcription by the copy number.
+1. log2(Median coverage per kbp of MAG-encoded single-copy marker genes in metagenome/Median coverage per kbp of MAG-encoded single-copy marker genes in metatranscriptome): i.e, expression is determined by taking the log2 after normalising the transcription by the copy number.
 
 **Dependencies**
 
