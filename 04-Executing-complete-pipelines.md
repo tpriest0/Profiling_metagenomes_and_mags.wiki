@@ -6,20 +6,20 @@ To enable their ease of use, I have included clear guidelines on how to run diff
 
 This pipeline will begin from metagenome assemblies and result in profiling a gene catalogue across the metagenome samples used to build those assemblies.
 
-### Step_1:
+### Step_1: Setup
 
-Clone this github repository to a local directory. 
+a) Clone this github repository to a local directory. 
 
 Make sure to have snakemake installed (can be installed through a conda environment).
 
-### Step 2:
-
-Modify the config.yaml file within the 'scripts/gene_catalogue_pipeline/' directory to contain the relevant input and output paths for your analysis.
-
-Note:
+b) Modify the config.yaml file within the 'scripts/gene_catalogue_pipeline/' directory to contain the relevant input and output paths for your analysis.
 * 'WORKFLOW_DIR' - should be set to the 'gene_catalogue_pipeline' directory
 
-### Step 3:
+c) Modify the config.yaml file within the 'scripts/gene_coverage_pipeline/' directory to contain the relevant input and output paths for your analysis. 
+* 'WORKING_DIR' should be the same as that specified for the first pipeline.
+* 'WORKFLOW_DIR' - should be set to the 'gene_coverage_pipeline' directory
+
+### Step 2: Run gene catalogue construction pipeline
 
 Perform a dry run of the [gene_catalogue_pipeline.smk](https://github.com/tpriest0/Profiling_metagenomes_and_mags/blob/main/scripts/gene_catalogue_pipeline/gene_catalogue_pipeline.smk) workflow to ensure that everything is set up correctly, using the following code:
 
@@ -35,15 +35,7 @@ Everything was green?
 
 Then simply remove the '-n' flag and execute the full workflow.
 
-### Step 4:
-
-Modify the config.yaml file within the 'scripts/gene_coverage_pipeline/' directory to contain the relevant input and output paths for your analysis. 
-
-Note:
-* 'WORKING_DIR' should be the same as that specified for the first pipeline.
-* 'WORKFLOW_DIR' - should be set to the 'gene_coverage_pipeline' directory
-
-### Step 5:
+### Step 3: Run the gene coverage pipeline
 
 Perform a dry run of the [gene_coverage_pipeline.smk](https://github.com/tpriest0/Profiling_metagenomes_and_mags/blob/main/scripts/gene_catalogue_pipeline/gene_coverage_pipeline.smk) workflow to ensure that everything is set up correctly, using the following code:
 
@@ -59,7 +51,7 @@ Everything was green?
 
 Then simply remove the '-n' flag and execute the full workflow.
 
-### Step 6:
+### Step 4: Calculating normalised gene coverages
 
 The last stage of the analysis is to calculate normalised coverages for gene catalogue representatives across all metagenome samples. This can be achieved using the [calc_norm_cov_and_exp-gene_catalog.py](https://github.com/tpriest0/Profiling_metagenomes_and_mags/blob/main/scripts/calc_norm_cov_and_exp-gene_catalog.py) script, which will be located under the 'scripts/' directory.
 
@@ -78,7 +70,6 @@ Replace "OUTPUT_DIR" in the arguments above with the output directory that you p
 This script will produce two output tables:
 {output_prefix}.MG_cov_normalised.tsv
 {output_prefix}.MG_number_of_genomes_sequenced.tsv
-
 
 ## Pipeline 2: Metagenomes and metatranscriptomes but no MAGs
 
