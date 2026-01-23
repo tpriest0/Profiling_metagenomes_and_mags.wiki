@@ -24,12 +24,22 @@ conda install snakemake
 
 b) Modify the config files of the two pipelines:
 
-**scripts/gene_catalogue_pipeline/contig.yaml**: modify the input and outputs paths to match your set up. Note:
-'WORKFLOW_DIR' should be the full path to the 'scripts/gene_catalogue_pipeline' (which is inside the directory where you cloned this repository too)
-
-**scripts/gene_coverage_pipeline/config.yaml**: modify the input and outputs paths to match your set up. Note:
-'WORKING_DIR' should be the same as that specified for the first pipeline.
-'WORKFLOW_DIR' should be the full path to the 'scripts/gene_coverage_pipeline' directory (which is inside the directory where you cloned this repository too)
+**scripts/gene_catalogue_pipeline/contig.yaml**: modify the input and outputs paths to match your set up.
+```
+WORKING_DIR: "" #This will serve as the output directory
+WORKFLOW_DIR: "path/to/gene_catalog_pipeline" # This should be the path to the gene_catalogue_pipeline workflow directory obtained from this repository
+SAMPLE_NAMES: "" # A file containing the list of metagenomic sample names to apply the workflow too. Note that the contig files must be names as SAMPLE_NAME.fa
+CONTIGS_DIR: "" # Path to the directory containing the metagenomic contig files
+OUT_PREFIX: "" # Output prefix to append to filenames (i.e. a project name)
+```
+**scripts/gene_coverage_pipeline/config.yaml**: modify the input and outputs paths to match your set up.
+```
+WORKING_DIR: "" # Output directory - note that if you plan to run this workflow on both metagenomes and metatranscriptomes, then I would suggest to set this to e.g. 'MG_analysis' for your metagenome samples and then change to 'MT_analysis' for your metatranscriptome samples
+WORKFLOW_DIR: "" # Path to this directory (gene_coverage_pipeline directory)
+SAMPLE_NAMES: "" # File containing list of sample names
+READ_DIR: "" # Path to directory containing the R1 and R2 metagenomic reads used to build the assemblies. Note that these files must be named SAMPLE_NAME_1.fa.gz and SAMPLE_NAME_2.fa.gz
+OUT_PREFIX: "" # Prefix for output files (i.e. project name)
+```
 
 ### Step 2: Run gene catalogue construction pipeline
 
