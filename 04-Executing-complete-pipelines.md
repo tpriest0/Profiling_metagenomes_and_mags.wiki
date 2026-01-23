@@ -10,14 +10,26 @@ This pipeline will begin from metagenome assemblies and result in profiling a ge
 
 a) Clone this github repository to a local directory. 
 
-Make sure to have snakemake installed (can be installed through a conda environment).
+```
+git clone https://github.com/tpriest0/Profiling_metagenomes_and_mags
+```
 
-b) Modify the config.yaml file within the 'scripts/gene_catalogue_pipeline/' directory to contain the relevant input and output paths for your analysis.
-* 'WORKFLOW_DIR' - should be set to the 'gene_catalogue_pipeline' directory
+b) Install snakemake (assuming you already have conda/mamba installed)
 
-c) Modify the config.yaml file within the 'scripts/gene_coverage_pipeline/' directory to contain the relevant input and output paths for your analysis. 
-* 'WORKING_DIR' should be the same as that specified for the first pipeline.
-* 'WORKFLOW_DIR' - should be set to the 'gene_coverage_pipeline' directory
+```
+conda create -n snakemake_env
+conda activate snakemake_env
+conda install snakemake
+```
+
+b) Modify the config files of the two pipelines:
+
+**scripts/gene_catalogue_pipeline/contig.yaml**: modify the input and outputs paths to match your set up. Note:
+'WORKFLOW_DIR' should be the full path to the 'scripts/gene_catalogue_pipeline' (which is inside the directory where you cloned this repository too)
+
+**scripts/gene_coverage_pipeline/config.yaml**: modify the input and outputs paths to match your set up. Note:
+'WORKING_DIR' should be the same as that specified for the first pipeline.
+'WORKFLOW_DIR' should be the full path to the 'scripts/gene_coverage_pipeline' directory (which is inside the directory where you cloned this repository too)
 
 ### Step 2: Run gene catalogue construction pipeline
 
