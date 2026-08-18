@@ -117,19 +117,10 @@ awk 'BEGIN{{OFS="\\t"}}
    "$SAMTOOLS_COVERAGE_TABLE" > "$OUTPUT_COVERAGE_TABLE"
 ```
 
-## Step 4: Calculate genome copy number normalised coverage of gene catalogue representatives
+The final output will be a single gene catalogue profile per metagenome/metatranscriptome sample.
 
-In the final step of the workflow, we estimate the number of genomes sequenced per sample and subsequently calculate a genome-normalised coverage of each gene, i.e. how many copies of the gene were observed per microbial genome. This metric normalises for differences in sequencing depth across samples and represents the final coverage metric used for all downstream analysis.
+BEFORE MOVING TO DOWNSTREAM ANALYSIS:
 
-This is achieved in the following way:
+Read the next wiki page: [03 Calculate normalised coverage of genes, functions and mags](https://github.com/tpriest0/Profiling_metagenomes_and_mags/wiki/03-Calculate-normalised-coverage-of-genes,-functions-and-mags)
 
-* Filter coverage table to only consider genes with >=95% of horizontal coverage
-* Calculate the total length-normalised coverage of each single copy marker gene
-* Calculate the mean coverage across all single copy marker genes = this becomes our proxy for the number of genomes sequenced (Number_genomes_sequence)
-* Normalise the gene coverage by the Number_of_genomes_sequenced
-
-These steps are simultaneously achieved using a single piece of custom awk code (see the rule 'normalise_coverage_by_scgs' in the [gene_coverage_pipeline](https://github.com/tpriest0/Profiling_metagenomes_and_mags/blob/main/scripts/gene_coverage_pipeline/gene_coverage_pipeline.smk) workflow).
-
-IMPORTANT:
-
-Note that the script uses a horizontal coverage threshold to determine whether a gene is present or not. Based on empirical assessments across a large number of different metagenomic datasets, we determined that a horizontal coverage threshold of 95% provides a conservative threshold for determining a gene cluster is present in a sample.
+And at a minimum, use the [calc_norm_cov_and_exp-gene_catalog.py](https://github.com/tpriest0/Profiling_metagenomes_and_mags/blob/main/scripts/calc_norm_cov_and_exp-gene_catalog.py) script (which is the first one described on that wiki page) to aggregate the profiles together and calculate genome copy number normalised coverage information, which is essential for supporting robust cross-sample comparisons.
