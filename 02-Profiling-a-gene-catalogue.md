@@ -83,36 +83,53 @@ samtools index -@ {threads} {output_bam}
 
 ```
 
-## Step 3:
+## Step 3: Calculate length-normalised coverage of gene catalogue representatives
 
-The bam file containing filtered read alignments is subsequently processed using a custom python script available [here](https://github.com/tpriest0/Profiling_metagenomes_and_mags/blob/main/scripts/gene_coverage_pipeline/calc_gene_coverage_from_bam.py).
+Following the filtering of read alignments, the next step is to calculate the coverage of each gene catalogue representative in each sample.
 
-The python script performs the following operations:
+To achieve this, we first use `samtools coverage` command, which generates a number of coverage statistics from a bam file. Command:
 
-Use 'samtools depth' to generate a bedgraph file, which contains information on the coverage (number of reads aligned) across each base pair of each reference sequence.
+```
+samtools coverage -d 0 --ff UNMAP,QCFAIL,DUP "$INPUT_BAM" -o "$SAMTOOLS_COVERAGE_TABLE"
+```
 
-It then calculates the following information for each gene catalogue representative:
+Parameters:
+-d 0 = this is used to ensure that zero-covered positions are also included in the calculations
+--ff UNMAP,QCFAIL,DUP = here we manually specify the flags to consider, to ensure that secondary alignments are also considered in the calculations (i.e. removing the flag 'SECONDARY' that is included by default)
 
-1. Horizontal coverage: proportion of bases in the reference gene covered by reads
+This produces a table that contains the following information:
 
-2. Total bases aligned: total number of bases (from reads) aligned to each reference gene
+reference = gene name
+startpos & endpos = these represent the gene length
+covbases = number of bases covered by aligned reads
+coverage = horizontal coverage of gene
+meandepth = mean depth per base
+meanbaseq & meanmapq = information on the mean quality of the bases and alignments
 
-3. Total bases aligned per kbp: same as above, but normalised per kbp (based on reference gene length)
+We subsequently reformat this table and calculate a standardised length-normalised coverage of gene, specifically to calculate a mean depth per kbp. Doing so places the depth (vertical coverages) from differently sized genes into the same scale, enabling fair cross-gene comparisons.
 
-And for those genes that exhibit a horizontal coverage of >=50% (see 'IMPORTANT' section below), it then also calculates:
+This is achieved using custom awk code:
 
-4. Mean coverage at 95th percentile: mean coverage across the reference gene after within the 95th percentile of per-based coverage values (i.e. removes top 5% of coverages)
+```
+awk 'BEGIN{{OFS="\\t"}}
+   NR==1 {{print "Gene","Gene_length","Num_bases_covered","Prop_bases_covered","Mean_depth","Mean_depth_per_kbp"; next}}
+   {{gene_length=$3-$2+1; print $1,gene_length,$5,$6,$7,$7*(1000/gene_length)}}' \
+   "$SAMTOOLS_COVERAGE_TABLE" > "$OUTPUT_COVERAGE_TABLE"
+```
 
-5. Mean coverage at 95% percentile per kbp: same as above, but normalised per kbp (based on reference gene length)
+## Step 4: Calculate genome copy number normalised coverage of gene catalogue representatives
 
-6. Median coverage: median coverage not considering zero coverage positions
+In the final step of the workflow, we estimate the number of genomes sequenced per sample and subsequently calculate a genome-normalised coverage of each gene, i.e. how many copies of the gene were observed per microbial genome. This metric normalises for differences in sequencing depth across samples and represents the final coverage metric used for all downstream analysis.
 
-7. Median coverage per kbp: same as above, but normalised per kbp (based on reference gene length)
+This is achieved in the following way:
+
+* Filter coverage table to only consider genes with >=95% of horizontal coverage
+* Calculate the total length-normalised coverage of each single copy marker gene
+* Calculate the mean coverage across all single copy marker genes = this becomes our proxy for the number of genomes sequenced (Number_genomes_sequence)
+* Normalise the gene coverage by the Number_of_genomes_sequenced
+
+These steps are simultaneously achieved using a single piece of custom awk code (see the rule 'normalise_coverage_by_scgs' in the [gene_coverage_pipeline](https://github.com/tpriest0/Profiling_metagenomes_and_mags/blob/main/scripts/gene_coverage_pipeline/gene_coverage_pipeline.smk) workflow).
 
 IMPORTANT:
 
-Note that the script uses a horizontal coverage threshold to determine whether a gene is present or not. The coverage metrics, e.g. mean and median coverage, are only calculated for genes that are present. By default, the script uses a horizontal coverage threshold of 95%, but this can be set by the user with the flag '--hcov_threshold INT', where INT represents a value between 0-1.
-
-In addition, the user can also modify the percentile of coverages considered for the mean coverage calculates through the flag '--winsor-p INT', where INT represents a value between 0-100.
-
-These flags can be added in the call to the script in the 'bam_to_coverage' rule of the snakemake workflow.
+Note that the script uses a horizontal coverage threshold to determine whether a gene is present or not. Based on empirical assessments across a large number of different metagenomic datasets, we determined that a horizontal coverage threshold of 95% provides a conservative threshold for determining a gene cluster is present in a sample.
